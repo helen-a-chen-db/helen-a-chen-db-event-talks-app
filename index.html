@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 30px;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-container input {
+            padding: 10px;
+            width: 70%;
+            max-width: 400px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .schedule-item {
+            background: #e9ecef;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 5px solid #007bff;
+        }
+        .schedule-item.break {
+            border-left: 5px solid #6c757d;
+            background: #f8f9fa;
+        }
+        .schedule-item h2 {
+            margin-top: 0;
+            color: #0056b3;
+            font-size: 20px;
+        }
+        .schedule-item.break h2 {
+            color: #6c757d;
+        }
+        .schedule-item p {
+            margin: 5px 0;
+        }
+        .schedule-item .time {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .schedule-item .speakers {
+            font-style: italic;
+            color: #555;
+        }
+        .schedule-item .category {
+            background: #007bff;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            display: inline-block;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+        .talk-description {
+            margin-top: 10px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Technical Talks Event Schedule</h1>
+
+        <div class="search-container">
+            <input type="text" id="categorySearch" placeholder="Search by category...">
+        </div>
+
+        <div id="schedule">
+            <!-- Schedule items will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const talksData = [
+            {
+                id: 'talk1',
+                title: 'The Future of AI in Web Development',
+                speakers: ['Alice Johnson'],
+                category: ['AI', 'Web Development', 'Frontend'],
+                duration: 60,
+                description: 'Explore the exciting new possibilities and challenges of integrating AI into modern web applications.'
+            },
+            {
+                id: 'talk2',
+                title: 'Mastering Node.js Performance',
+                speakers: ['Bob Williams', 'Charlie Davis'],
+                category: ['Backend', 'Node.js', 'Performance'],
+                duration: 60,
+                description: 'Deep dive into optimizing Node.js applications for speed and scalability, covering V8, async operations, and more.'
+            },
+            {
+                id: 'talk3',
+                title: 'CSS Grid & Flexbox: A Modern Layout Approach',
+                speakers: ['Diana Miller'],
+                category: ['Frontend', 'CSS', 'Design'],
+                duration: 60,
+                description: 'Learn how to build complex and responsive layouts with ease using the power of CSS Grid and Flexbox.'
+            },
+            {
+                id: 'talk4',
+                title: 'Building Resilient Microservices with Kubernetes',
+                speakers: ['Eve Brown'],
+                category: ['DevOps', 'Cloud', 'Microservices'],
+                duration: 60,
+                description: 'Strategies for designing and deploying fault-tolerant microservices architectures on Kubernetes.'
+            },
+            {
+                id: 'talk5',
+                title: 'Data Security Best Practices for Developers',
+                speakers: ['Frank Green'],
+                category: ['Security', 'Best Practices'],
+                duration: 60,
+                description: 'An essential guide to protecting user data and application integrity in today\'s threat landscape.'
+            },
+            {
+                id: 'talk6',
+                title: 'Getting Started with WebAssembly (Wasm)',
+                speakers: ['Grace White'],
+                category: ['Web Development', 'Performance'],
+                duration: 60,
+                description: 'A beginner-friendly introduction to WebAssembly, its use cases, and how to compile and run your first Wasm module.'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleDiv = document.getElementById('schedule');
+            const categorySearchInput = document.getElementById('categorySearch');
+
+            function formatTime(date) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function renderSchedule(filterCategory = '') {
+                scheduleDiv.innerHTML = ''; // Clear previous schedule
+
+                let currentTime = new Date();
+                currentTime.setHours(10, 0, 0); // Event starts at 10:00 AM
+
+                let talkCounter = 0;
+                let talksToRender = talksData;
+
+                if (filterCategory) {
+                    const searchLower = filterCategory.toLowerCase();
+                    talksToRender = talksData.filter(talk =>
+                        talk.category.some(cat => cat.toLowerCase().includes(searchLower))
+                    );
+                }
+
+                talksToRender.forEach((talk, index) => {
+                    // Add a break for lunch after the second talk
+                    if (talkCounter === 2) {
+                        const lunchStart = new Date(currentTime.getTime());
+                        const lunchEnd = new Date(lunchStart.getTime() + 60 * 60 * 1000); // 1 hour lunch
+                        scheduleDiv.innerHTML += `
+                            <div class="schedule-item break">
+                                <p class="time">${formatTime(lunchStart)} - ${formatTime(lunchEnd)}</p>
+                                <h2>Lunch Break</h2>
+                            </div>
+                        `;
+                        currentTime = new Date(lunchEnd.getTime()); // Update current time after lunch
+                        
+                        // Add transition after lunch
+                        const transitionAfterLunchEnd = new Date(currentTime.getTime() + 10 * 60 * 1000); // 10 min transition
+                        scheduleDiv.innerHTML += `
+                            <div class="schedule-item break">
+                                <p class="time">${formatTime(currentTime)} - ${formatTime(transitionAfterLunchEnd)}</p>
+                                <h2>Transition</h2>
+                            </div>
+                        `;
+                        currentTime = new Date(transitionAfterLunchEnd.getTime());
+                    }
+
+                    const talkStartTime = new Date(currentTime.getTime());
+                    const talkEndTime = new Date(talkStartTime.getTime() + talk.duration * 60 * 1000);
+
+                    scheduleDiv.innerHTML += `
+                        <div class="schedule-item">
+                            <p class="time">${formatTime(talkStartTime)} - ${formatTime(talkEndTime)}</p>
+                            <h2>${talk.title}</h2>
+                            <p class="speakers">Speakers: ${talk.speakers.join(', ')}</p>
+                            <p class="categories">${talk.category.map(cat => `<span class="category">${cat}</span>`).join('')}</p>
+                            <div class="talk-description">${talk.description}</div>
+                        </div>
+                    `;
+                    currentTime = new Date(talkEndTime.getTime()); // Update current time after talk
+
+                    // Add transition after each talk (except the very last one, which might be handled if we had a closing)
+                    // Given there are 6 talks and the schedule above works,
+                    // we add transitions *between* talks.
+                    // The lunch already has its own transition.
+                    if (talkCounter < talksToRender.length - 1) { // If not the last talk
+                        const transitionStart = new Date(currentTime.getTime());
+                        const transitionEnd = new Date(transitionStart.getTime() + 10 * 60 * 1000); // 10 min transition
+                        scheduleDiv.innerHTML += `
+                            <div class="schedule-item break">
+                                <p class="time">${formatTime(transitionStart)} - ${formatTime(transitionEnd)}</p>
+                                <h2>Transition</h2>
+                            </div>
+                        `;
+                        currentTime = new Date(transitionEnd.getTime());
+                    }
+                    talkCounter++;
+                });
+
+                // Check for remaining talks to ensure all 6 are rendered.
+                // The current logic renders only filtered talks.
+                // I need to ensure the full 6 talks are accounted for in the schedule, even if some are filtered out for display.
+                // The prompt states "users can search the talks based on category."
+                // This implies that filtering *hides* talks, but the overall schedule structure (timings)
+                // should remain consistent, or the timings need to adjust dynamically based on filtered talks.
+                // "users can see the schedule for the entire day with the timings."
+                // This implies the schedule timings are fixed, and filtering just highlights/hides talks.
+
+                // Re-thinking the rendering logic based on "single track" and fixed timings:
+                // The schedule structure (timings of slots) should be fixed based on all 6 talks,
+                // and the search should only hide/show the content of the talks within those fixed slots.
+                // This means the `talksToRender` should not directly influence the overall timing structure.
+            }
+
+            function generateFixedScheduleSlots() {
+                scheduleDiv.innerHTML = ''; // Clear previous schedule
+
+                let currentTime = new Date();
+                currentTime.setHours(10, 0, 0); // Event starts at 10:00 AM
+
+                let currentTalkIndex = 0; // To pick talks from talksData sequentially
+
+                for (let i = 0; i < 6; i++) { // Loop for 6 talks
+                    // Add a break for lunch after the second talk slot
+                    if (i === 2) {
+                        const lunchStart = new Date(currentTime.getTime());
+                        const lunchEnd = new Date(lunchStart.getTime() + 60 * 60 * 1000); // 1 hour lunch
+                        scheduleDiv.innerHTML += `
+                            <div class="schedule-item break">
+                                <p class="time">${formatTime(lunchStart)} - ${formatTime(lunchEnd)}</p>
+                                <h2>Lunch Break</h2>
+                            </div>
+                        `;
+                        currentTime = new Date(lunchEnd.getTime()); // Update current time after lunch
+                        
+                        // Add transition after lunch
+                        const transitionAfterLunchEnd = new Date(currentTime.getTime() + 10 * 60 * 1000); // 10 min transition
+                        scheduleDiv.innerHTML += `
+                            <div class="schedule-item break">
+                                <p class="time">${formatTime(currentTime)} - ${formatTime(transitionAfterLunchEnd)}</p>
+                                <h2>Transition</h2>
+                            </div>
+                        `;
+                        currentTime = new Date(transitionAfterLunchEnd.getTime());
+                    }
+
+                    const talkStartTime = new Date(currentTime.getTime());
+                    const talkEndTime = new Date(talkStartTime.getTime() + talksData[currentTalkIndex].duration * 60 * 1000);
+
+                    const currentTalk = talksData[currentTalkIndex];
+                    let displayStyle = ''; // Default to visible
+                    const filterCategory = categorySearchInput.value.toLowerCase();
+
+                    if (filterCategory && !currentTalk.category.some(cat => cat.toLowerCase().includes(filterCategory))) {
+                        displayStyle = 'display: none;'; // Hide if category doesn't match
+                    }
+
+                    scheduleDiv.innerHTML += `
+                        <div class="schedule-item" style="${displayStyle}">
+                            <p class="time">${formatTime(talkStartTime)} - ${formatTime(talkEndTime)}</p>
+                            <h2>${currentTalk.title}</h2>
+                            <p class="speakers">Speakers: ${currentTalk.speakers.join(', ')}</p>
+                            <p class="categories">${currentTalk.category.map(cat => `<span class="category">${cat}</span>`).join('')}</p>
+                            <div class="talk-description">${currentTalk.description}</div>
+                        </div>
+                    `;
+                    currentTime = new Date(talkEndTime.getTime()); // Update current time after talk
+
+                    if (i < 5) { // Add transition after each talk, except the last one
+                        const transitionStart = new Date(currentTime.getTime());
+                        const transitionEnd = new Date(transitionStart.getTime() + 10 * 60 * 1000); // 10 min transition
+                        scheduleDiv.innerHTML += `
+                            <div class="schedule-item break" style="${displayStyle}">
+                                <p class="time">${formatTime(transitionStart)} - ${formatTime(transitionEnd)}</p>
+                                <h2>Transition</h2>
+                            </div>
+                        `;
+                        currentTime = new Date(transitionEnd.getTime());
+                    }
+                    currentTalkIndex++;
+                }
+            }
+
+            // Initial render
+            generateFixedScheduleSlots();
+
+            // Search functionality
+            categorySearchInput.addEventListener('keyup', generateFixedScheduleSlots);
+        });
+    </script>
+</body>
+</html>
